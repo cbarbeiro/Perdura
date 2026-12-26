@@ -90,4 +90,9 @@ None. The logo is our own work, drawn by `design/make-app-icon.py`; the symbols 
 
 ## Not done yet
 
-- **Trial with real receipts:** the QR form comes from secondary sources, so it needs checking on real invoices.
+In this order; the first three come before the app is installed on an iPhone for real use (Developer-iOS, `directives/ios-development.md`):
+
+1. **Design:** the redesign, with its brief in `design/brief.md`.
+2. **Quality check:** the test plan in `qa/test-plan.md` and a report.
+3. **Security check:** a test against the OWASP MASVS controls and a report. The first version had an independent code review, not this check.
+4. **Trial with real receipts:** the QR form comes from secondary sources, so it needs checking on real invoices.

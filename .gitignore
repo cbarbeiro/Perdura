@@ -16,8 +16,9 @@ token.json
 *.mobileprovision
 *.provisionprofile
 
-# The app's own data: its library, a backup or a copy taken from an iPhone holds real receipts
-Receipts/
+# The app's own data: its library (also Receipts-new and Receipts-old, made while restoring), a backup or a copy taken
+# from an iPhone holds real receipts
+Receipts*/
 *.perdura
 *.xcappdata
 
