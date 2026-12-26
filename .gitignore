@@ -1,0 +1,48 @@
+# Git Ignores
+
+# Secrets — never in this repository
+.env
+.env.*
+credentials.json
+token.json
+*.pem
+*.key
+*.kdbx
+
+# Signing material — never in this repository
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# The app's own data: its library, a backup or a copy taken from an iPhone holds real receipts
+Receipts/
+*.perdura
+*.xcappdata
+
+# Xcode and Swift (build output and per-user state)
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+.swiftpm/
+*.xcresult
+*.xcarchive
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Python
+__pycache__/
+
+# Claude Code local settings
+.claude/settings.local.json
+.mcp.json
+
+# Extra
+*.log
+.DS_Store
+tmp/
+.tmp/

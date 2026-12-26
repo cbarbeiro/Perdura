@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "The app's name under its icon.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Perdura" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Perdura" } }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Why the app asks for the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To scan the QR code on an invoice and photograph your receipts. The pictures stay on this iPhone and in its own backup." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Para ler o código QR das faturas e fotografar os seus recibos. As imagens ficam neste iPhone e na sua cópia de segurança." } }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Why the app asks for Face ID.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "So that only you can open your receipts." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Para que mais ninguém possa abrir os seus recibos." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
