@@ -25,7 +25,7 @@ Perdura tells someone what is still under warranty, what runs out next, and hand
 | Settings, areas, area | Change one thing and leave | None, on purpose: a quiet form | Done or Save | Nothing |
 | Backup | Save the code, then make the file | The recovery code, once shown, on a slip: it is a thing to keep on paper | Make a backup | Nothing |
 | Locked | Hide everything, then let the owner in | The logo's receipt | Unlock, full width, at the bottom | Nothing |
-| Receipts that cannot be opened | Say that nothing is lost, and what to do | The sentence | Try again | Nothing |
+| Receipts that cannot be opened | Say that nothing is lost, and what to do | The sentence | Try again; none when they come from a newer version | A button for a newer version: only an update helps, and the sentence says so |
 
 The slip has three states. **Something ends within 30 days:** amber mark and strip. **Nothing does:** white on teal, and it says until when. **No warranty is running:** a grey slip, small ("Nothing under warranty"). The mark and the words say it too, never the colour alone.
 
@@ -80,5 +80,4 @@ Principles only: money apps put the one number that matters first and let the re
 ## Open points
 
 - Accepted: in the largest text a date can break over two lines. There, a long shop is cut in its field while it is edited, and whole on the purchase's screen; the chosen area stands slightly further in than the other values, as iOS draws a menu. The hint in an empty field keeps the system's grey, except for the name, which has no other title.
-- When the receipts come from a newer version, the only button is "Try again", which cannot help until the app is updated. Taking it away changes what the app does, so the user decides.
 - How the slip reads in sunlight, and how the three ways in look on an iPhone, where the scanner exists: only a real iPhone shows that.

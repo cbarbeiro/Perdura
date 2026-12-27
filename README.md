@@ -63,7 +63,7 @@ From the Developer-iOS project folder, through the project's wrapper (`execution
 
 `test` leaves pictures of the screens in `.tmp/ios-build/Perdura/screens/`: each in light, dark, large text and on a small iPhone, the main ones also in Portuguese and at the largest text size, and some on their side or scrolled to the end. Look at them after a change to a screen: the tests only prove that each was drawn, not that it looks right. The code scanner and the document camera are not among them, since the Simulator has no camera.
 
-The screen tests start the app with the argument `-screen-tests`, which shows made-up purchases from a temporary folder and leaves the lock off. That switch, like the one for the unit tests, is compiled only into debug builds for the Simulator: an app on an iPhone has neither, whatever its build. Not covered by them: the lock itself, the camera, choosing a photo, and making or restoring a backup file.
+The screen tests start the app with the argument `-screen-tests`, which shows made-up purchases from a temporary folder, leaves the lock off and shows the recovery code without asking for its owner. That switch, like the one for the unit tests, is compiled only into debug builds for the Simulator: an app on an iPhone has neither, whatever its build. Not covered by them: the lock itself, the question before the recovery code, the camera, choosing a photo, and making or restoring a backup file.
 
 ## Security and privacy
 
@@ -73,7 +73,7 @@ The screen tests start the app with the argument `-screen-tests`, which shows ma
 - **Invoice codes:** treated as untrusted. Only the expected fields are accepted, with limits on size and form; links are never opened, and the buyer's tax number is dropped while reading.
 - **Photos:** redrawn before they are saved, which removes the place, time and camera.
 - **Reminders:** never name the purchase, since they show on the lock screen.
-- **Backup:** AES-256-GCM, with a key made from a 125-bit random code (HKDF-SHA256). Each part is bound to its position, so a changed, missing or moved part is refused. The code stays in this iPhone's keychain and never moves to another; whoever loses it cannot open the backup.
+- **Backup:** AES-256-GCM, with a key made from a 125-bit random code (HKDF-SHA256). Each part is bound to its position, so a changed, missing or moved part is refused. The code stays in this iPhone's keychain and never moves to another; whoever loses it cannot open the backup. Showing it asks for Face ID or the passcode again, since it opens every backup; without a passcode on the iPhone it shows at once. "I have saved this code" can be changed only while the code is shown, because with it off a restore replaces the code with the one that opened the backup. The code stays in the keychain when the app is removed, on purpose: a new installation on the same iPhone finds it, and no other app can read it.
 
 `Perdura/PrivacyInfo.xcprivacy` declares that the app collects nothing, and why it uses its own settings. Update it in the same change that makes the app collect data or call an API that needs a declared reason.
 
@@ -95,11 +95,5 @@ None. The logo is our own work, drawn by `design/make-app-icon.py`; the symbols 
 
 The design (`design/brief.md`), the quality check (`qa/test-plan.md`) and the security check were finished in the Simulator on 2026-12-27. What is left needs an iPhone, in this order:
 
-1. **On a real iPhone** (steps Q-41 to Q-49 of the test plan): the locked files, Face ID, the app switcher, the live camera and scanner, a reminder, VoiceOver, a backup saved and restored, and the slip in sunlight. Q-41 to Q-46 come before any real receipt is trusted to the app.
+1. **On a real iPhone** (steps Q-41 to Q-49 and Q-51 of the test plan): the locked files, Face ID, the app switcher, the live camera and scanner, a reminder, VoiceOver, a backup saved and restored, the recovery code, and the slip in sunlight. Q-41 to Q-46 and Q-51 come before any real receipt is trusted to the app.
 2. **Trial with real receipts:** the QR form comes from secondary sources, so it needs checking on real invoices.
-
-For the user to decide:
-
-- Whether showing the recovery code should ask for Face ID again. Today the open app is enough.
-- Whether it is fine that the recovery code stays in the keychain when the app is removed. It helps after a new installation, and only this app on this iPhone can read it.
-- What to show when the receipts come from a newer version of the app. Today the only button is "Try again", which cannot help until the app is updated.

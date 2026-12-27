@@ -22,7 +22,7 @@ enum RunContext {
     }
 
     /// Whether the screen tests started the app. They tap through it from outside, so it shows them
-    /// made-up purchases.
+    /// made-up purchases, and the recovery code without asking for the owner.
     static var isUnderScreenTest: Bool {
         #if DEBUG && targetEnvironment(simulator)
         ProcessInfo.processInfo.arguments.contains(screenTestArgument)

@@ -29,9 +29,10 @@ struct LibraryFailureView: View {
             }
             .foregroundStyle(.quiet)
         } actions: {
-            Button("Try again", action: library.load)
-                .buttonStyle(.filled)
+            // Only an update opens receipts from a newer version, so no button could help there.
             if failure == .unreadable {
+                Button("Try again", action: library.load)
+                    .buttonStyle(.filled)
                 Button("Restore a backup", action: showRestore)
                     .frame(minHeight: Theme.touchSide)
                     .sheet(isPresented: $isRestoring) {

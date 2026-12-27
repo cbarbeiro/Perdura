@@ -36,6 +36,8 @@ final class BackupModel {
     @ObservationIgnored private let codes: RecoveryCodeStore
     @ObservationIgnored private let settings: UserDefaults
     @ObservationIgnored private let workFolder: URL
+    @ObservationIgnored private let ownerCheck: any DeviceOwnerCheck
+    @ObservationIgnored private var isCheckingOwner = false
     @ObservationIgnored private var pickedFile: URL?
     /// The code that opened the picked backup.
     @ObservationIgnored private var openingCode: RecoveryCode?
@@ -44,12 +46,14 @@ final class BackupModel {
         library: Library,
         codes: RecoveryCodeStore = RecoveryCodeStore(),
         settings: UserDefaults = .standard,
-        workFolder: URL = .temporaryDirectory.appending(path: "Backup")
+        workFolder: URL = .temporaryDirectory.appending(path: "Backup"),
+        ownerCheck: any DeviceOwnerCheck = SystemOwnerCheck(reason: "Show the recovery code")
     ) {
         self.library = library
         self.codes = codes
         self.settings = settings
         self.workFolder = workFolder
+        self.ownerCheck = ownerCheck
         hasSavedCode = settings.bool(forKey: SettingsKey.hasSavedCode)
         lastBackup = settings.object(forKey: SettingsKey.lastBackup) as? Date
     }
@@ -72,6 +76,17 @@ final class BackupModel {
         } catch {
             problem = "The recovery code could not be read. Close Perdura, open it again and retry."
         }
+    }
+
+    /// Asks again for the iPhone's owner before the code is shown: it opens every backup, and the app
+    /// may have been left open in someone else's hands. Without a passcode there is nothing to ask.
+    func mayShowCode() async -> Bool {
+        // Nobody answers Face ID in the screen tests.
+        if RunContext.isUnderScreenTest { return true }
+        guard !isCheckingOwner else { return false }
+        isCheckingOwner = true
+        defer { isCheckingOwner = false }
+        return await ownerCheck.run() != .refused
     }
 
     // MARK: - Making a backup

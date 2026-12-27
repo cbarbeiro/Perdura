@@ -27,7 +27,9 @@ final class AccessibilityTests: XCTestCase {
     func testEachRowAlone() throws {
         for name in ["Child car seat", "Headphones", "Office chair", "Garden lamp"] {
             let app = startApp()
-            press(app.searchFields.firstMatch)
+            let search = app.searchFields.firstMatch
+            XCTAssertTrue(search.waitForExistence(timeout: XCUIApplication.patience))
+            search.tapToType(in: app)
             app.typeText("\(name)\n")
             XCTAssertTrue(row("Dishwasher", in: app).waitForNonExistence(timeout: XCUIApplication.patience))
             XCTAssertTrue(row(name, in: app).exists)
@@ -100,6 +102,51 @@ final class AccessibilityTests: XCTestCase {
         element.tap()
     }
 
+    /// Reports the texts that are too faint.
+    ///
+    /// Contrast is measured on its own, before the checks that try other text sizes. Even so, the audit
+    /// has called a clear text faint on a screen that stood still, and passed it in the next run. So a
+    /// text fails the test when two measurements in a row name it; one named only once is written in
+    /// the log, to be looked at.
+    private func auditContrast(_ app: XCUIApplication) throws {
+        let first = try faintTexts(in: app)
+        guard !first.isEmpty else { return }
+        let second = try faintTexts(in: app)
+        for text in first.intersection(second).sorted() {
+            XCTFail("Too little contrast, twice in a row: \(text)")
+        }
+        let once = first.symmetricDifference(second)
+        if !once.isEmpty {
+            XCTContext.runActivity(named: "Too little contrast, in one of two measurements: \(once.sorted())") { _ in }
+        }
+    }
+
+    /// The texts whose contrast the audit finds too low, or barely enough. It words the two differently
+    /// ("Contrast failed for …"), so only what follows is kept: the same text counts as the same.
+    private func faintTexts(in app: XCUIApplication) throws -> Set<String> {
+        var found: Set<String> = []
+        try againIfOutOfTime {
+            try app.performAccessibilityAudit(for: .contrast) { issue in
+                let description = issue.detailedDescription
+                found.insert(description.split(separator: " for ", maxSplits: 1).last.map(String.init) ?? description)
+                return true
+            }
+        }
+        return found
+    }
+
+    /// Runs an audit, and once more if it did not finish in time: on a slow Simulator it can stop
+    /// without a result. A second time out, or any other error, fails the test.
+    private func againIfOutOfTime(_ runAudit: () throws -> Void) throws {
+        do {
+            try runAudit()
+        } catch let error as NSError
+            where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 {
+            XCTContext.runActivity(named: "The audit ran out of time: run again") { _ in }
+            try runAudit()
+        }
+    }
+
     /// Runs the audit and reports each problem.
     ///
     /// - Parameters:
@@ -109,22 +156,25 @@ final class AccessibilityTests: XCTestCase {
     private func audit(
         _ app: XCUIApplication, for checks: XCUIAccessibilityAuditType = .all, falseClips: Int = 0
     ) throws {
-        var namelessClips = 0
-        try app.performAccessibilityAudit(for: checks) { issue in
-            // The system's own form rows grow with the text, but not at every step. The pictures at the
-            // largest size show that they do; a text that never grows is still reported.
-            var isKnown = issue.auditType == .dynamicType
-                && issue.compactDescription.localizedStandardContains("partially")
-            if issue.auditType == .textClipped, issue.element == nil {
-                namelessClips += 1
-                isKnown = namelessClips <= falseClips
+        if checks.contains(.contrast) { try auditContrast(app) }
+        try againIfOutOfTime {
+            var namelessClips = 0
+            try app.performAccessibilityAudit(for: checks.subtracting(.contrast)) { issue in
+                // The system's own form rows grow with the text, but not at every step. The pictures at
+                // the largest size show that they do; a text that never grows is still reported.
+                var isKnown = issue.auditType == .dynamicType
+                    && issue.compactDescription.localizedStandardContains("partially")
+                if issue.auditType == .textClipped, issue.element == nil {
+                    namelessClips += 1
+                    isKnown = namelessClips <= falseClips
+                }
+                if !isKnown {
+                    let place = issue.element.map { "\($0)" } ?? "no element named"
+                    XCTFail("\(issue.compactDescription). \(issue.detailedDescription) (\(place))")
+                }
+                // True tells the audit not to report it a second time.
+                return true
             }
-            if !isKnown {
-                let place = issue.element.map { "\($0)" } ?? "no element named"
-                XCTFail("\(issue.compactDescription). \(issue.detailedDescription) (\(place))")
-            }
-            // True tells the audit not to report it a second time.
-            return true
         }
     }
 }

@@ -23,7 +23,7 @@ Unit tests are in `PerduraTests/`, taps in `PerduraUITests/`; pictures are drawn
 | Q-08 | The time left | Days up to 90, then whole months, never more than there is | P1 | unit | `countsDaysToTheEndAndThenWholeMonths`, `countsWholeMonths`, `knowsWhichShareIsLeft` |
 | Q-09 | Reminders | 30 and 7 days before, at 10:00; none for what has passed or has no warranty | P1 | unit | `comeThirtyAndSevenDaysBefore`, `leaveOutWhatHasPassed`, `skipPurchasesWithoutAWarranty` |
 | Q-10 | An invoice's code is read | Date, total, number and shop are filled in; what the user typed stays | P1 | unit, picture | `theCodeFillsInOnlyWhatIsEmpty`, `aCodeNeverMovesADateTheUserSet`, `aPhotoOfTheInvoiceFillsInTheForm`, `form-whole-*` |
-| Q-11 | The stored list is damaged, or from a newer version | Said plainly; nothing is written over | P1 | unit, picture | `neverWritesOverAListItCannotRead`, `refusesAListFromALaterVersion`, `failure-*` |
+| Q-11 | The stored list is damaged, or from a newer version | Said plainly; nothing is written over; from a newer version, no button that cannot help | P1 | unit, picture | `neverWritesOverAListItCannotRead`, `refusesAListFromALaterVersion`, `failure-*` |
 | Q-12 | A save fails | The earlier list is whole | P1 | unit | `aFailedSaveChangesNothing`, `neverStoresAListItCouldNotReadBack` |
 | Q-13 | Make a backup and restore it | Everything comes back, on the same iPhone and on a new one | P1 | unit | `bringsEverythingBack`, `restoresOnTheSamePhoneWithoutAskingForTheCode`, `movesToANewPhoneWithTheTypedCode` |
 | Q-14 | A backup before the code is saved | Not possible | P1 | UI test, unit, picture | `testBackupWaitsForTheRecoveryCode`, `needsTheCodeSavedFirst`, `backup-*` |
@@ -53,6 +53,8 @@ Unit tests are in `PerduraTests/`, taps in `PerduraUITests/`; pictures are drawn
 | Q-38 | Reduce Motion | The list changes at once | P2 | by reading | `FilledLibraryView.swift:40` |
 | Q-39 | The app stays open past midnight | The days left are counted again | P2 | by reading | `PurchaseList.swift:54` |
 | Q-40 | The last purchase is deleted while an area is chosen | The empty screen, and the next purchase is seen | P2 | by reading | `PurchaseList.swift:61` |
+| Q-50 | Show the recovery code | Only after the iPhone's owner is confirmed again; without a passcode, at once | P1 | unit | `showsTheCodeOnlyToTheOwner` |
+| Q-52 | "I have saved this code" while the code is hidden | It cannot be changed, so nobody else can have the code replaced | P1 | UI test | `testTheSavedCodeSwitchWaitsForTheCode` |
 
 ## Only on a real iPhone
 
@@ -67,6 +69,7 @@ Unit tests are in `PerduraTests/`, taps in `PerduraUITests/`; pictures are drawn
 | Q-47 (P2) | Save a purchase whose warranty ends in 8 days, and wait for the next day at 10:00 | One notice, that does not say what was bought |
 | Q-48 (P2) | Turn VoiceOver on and go through the list, a purchase and the form | Sensible names and order |
 | Q-49 (P2) | Look at the slip in sunlight, and at the three ways in on a new purchase | Readable; the first way in is clearly the first |
+| Q-51 (P1) | In Settings, Backup, press "Show the recovery code"; cancel Face ID; press it again and confirm | Cancelled, the code stays hidden; confirmed, it shows |
 
 ## Left out, and why
 

@@ -133,12 +133,34 @@ final class MainFlowTests: XCTestCase {
         XCTAssertFalse(app.buttons["Make a backup"].isEnabled, "Nobody could open a backup without the code")
     }
 
+    /// With the switch off, a restore replaces the recovery code, so whoever holds the open app must
+    /// not be able to turn it off before the owner has asked for the code.
+    func testTheSavedCodeSwitchWaitsForTheCode() {
+        let app = startApp(hasSavedCode: true)
+        tapWhenReady(app.buttons["Settings"])
+        tapWhenReady(app.buttons["Backup"])
+        // The first visit may have to make the code, and a new one counts as not saved.
+        XCTAssertTrue(app.buttons["Show the recovery code"].waitForExistence(timeout: Self.patience))
+        tapWhenReady(app.navigationBars["Backup"].buttons.firstMatch)
+        tapWhenReady(app.buttons["Backup"])
+
+        let saved = app.switches["I have saved this code"]
+        XCTAssertTrue(saved.waitForExistence(timeout: Self.patience))
+        XCTAssertEqual(saved.value as? String, "1")
+        XCTAssertFalse(saved.isEnabled, "Anyone could turn it off while the code is hidden")
+        XCTAssertTrue(app.buttons["Make a backup"].isEnabled)
+
+        tapWhenReady(app.buttons["Show the recovery code"])
+        XCTAssertTrue(app.buttons["Copy for 2 minutes"].waitForExistence(timeout: Self.patience))
+        XCTAssertTrue(saved.isEnabled)
+    }
+
     // MARK: - Steps
 
     /// Starts the app; the test ends at its first failure, since the next step would fail too.
-    private func startApp() -> XCUIApplication {
+    private func startApp(hasSavedCode: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
-        return .started()
+        return .started(hasSavedCode: hasSavedCode)
     }
 
     /// The row whose text starts with the given name.
@@ -157,7 +179,10 @@ final class MainFlowTests: XCTestCase {
     }
 
     private func search(for text: String, in app: XCUIApplication) {
-        type(text, into: app.searchFields.firstMatch)
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: Self.patience), "No search field")
+        field.tapToType(in: app)
+        field.typeText(text)
     }
 
     private func type(_ text: String, into field: XCUIElement) {

@@ -61,6 +61,24 @@ final class BackupModelTests {
         #expect(model.finishedFile == nil)
     }
 
+    /// Gives the same answer each time it is asked for the owner.
+    private struct FixedCheck: DeviceOwnerCheck {
+        let answer: DeviceOwnerCheckResult
+
+        func run() async -> DeviceOwnerCheckResult { answer }
+    }
+
+    @Test(arguments: [(DeviceOwnerCheckResult.confirmed, true), (.refused, false), (.noPasscode, true)])
+    func showsTheCodeOnlyToTheOwner(answer: DeviceOwnerCheckResult, isShown: Bool) async {
+        let model = BackupModel(
+            library: old.library, codes: old.codes, settings: old.settings, workFolder: old.workFolder,
+            ownerCheck: FixedCheck(answer: answer)
+        )
+        #expect(await model.mayShowCode() == isShown)
+        // A refusal is not the last word: the owner can press again.
+        #expect(await model.mayShowCode() == isShown)
+    }
+
     @Test
     func keepsOneCodePerPhone() {
         #expect(old.openBackupScreen().code == old.openBackupScreen().code)

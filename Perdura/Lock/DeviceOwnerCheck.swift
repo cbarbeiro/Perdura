@@ -16,11 +16,14 @@ enum DeviceOwnerCheckResult: Sendable {
 
 /// The real check: Face ID or Touch ID, with the iPhone's passcode when that fails.
 struct SystemOwnerCheck: DeviceOwnerCheck {
+    /// What iOS says the check is for. With Face ID it shows only when the passcode is asked for.
+    var reason: LocalizedStringResource = "Unlock your receipts"
+
     func run() async -> DeviceOwnerCheckResult {
         let context = LAContext()
-        let reason = String(localized: "Unlock your receipts")
+        let text = String(localized: reason)
         do {
-            return try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
+            return try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: text)
                 ? .confirmed : .refused
         } catch LAError.passcodeNotSet {
             return .noPasscode

@@ -11,7 +11,7 @@ struct RecoveryCodeSection: View {
     /// How long a copied code stays on the clipboard, in seconds.
     private static let clipboardTime = 120.0
 
-    /// Hides the code until it is asked for, unless told otherwise.
+    /// Hides the code until the iPhone's owner asks for it, unless told otherwise.
     init(model: BackupModel, isShown: Bool = false) {
         self.model = model
         _isShown = State(initialValue: isShown)
@@ -48,11 +48,12 @@ struct RecoveryCodeSection: View {
                     Button("Show the recovery code", systemImage: "eye", action: show)
                         .labelStyle(.row)
                 }
-                let canConfirm = isShown || model.hasSavedCode
+                // Only while the code is shown, so only by the iPhone's owner: with the switch off,
+                // restoring a backup replaces the code with the one that opened it.
                 Toggle("I have saved this code", isOn: $model.hasSavedCode)
                     .tint(Theme.buttonFill)
-                    .disabled(!canConfirm)
-                    .opacity(canConfirm ? 1 : Theme.disabledOpacity)
+                    .disabled(!isShown)
+                    .opacity(isShown ? 1 : Theme.disabledOpacity)
             }
         } header: {
             if !isShown || model.code == nil {
@@ -65,7 +66,9 @@ struct RecoveryCodeSection: View {
     }
 
     private func show() {
-        isShown = true
+        Task {
+            if await model.mayShowCode() { isShown = true }
+        }
     }
 
     /// Copies the code for a short time, and only on this iPhone.
