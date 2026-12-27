@@ -74,6 +74,55 @@ struct ReceiptImageTests {
         }
     }
 
+    /// A small file can unfold into a picture that fills the memory.
+    @Test
+    func refusesAPictureWithTooManyPixels() async throws {
+        let data = try blankPicture(width: 10_001, height: 10_000)
+        #expect(data.count < ReceiptImage.maximumInput)
+        await #expect(throws: ReceiptImage.Problem.tooLarge) {
+            try await ReceiptImage.prepared(from: data)
+        }
+        #expect(await ReceiptCodeReader.fiscalCode(in: data) == nil)
+    }
+
+    /// A file can also lie about the size of its picture. Whether iOS or the app finds out first does
+    /// not matter, only that nothing is kept.
+    @Test
+    func refusesAPictureThatClaimsTooManyPixels() async throws {
+        var data = TestSupport.plainPhoto()
+        // In a JPEG the height and the width, two bytes each, start five bytes after one of these marks.
+        let mark = data.range(of: Data([0xFF, 0xC0])) ?? data.range(of: Data([0xFF, 0xC2]))
+        let start = try #require(mark).lowerBound + 5
+        let side = 30_000
+        let bytes = [UInt8(side >> 8), UInt8(side & 0xFF)]
+        data.replaceSubrange(start..<start + 4, with: bytes + bytes)
+        await #expect(throws: ReceiptImage.Problem.self) {
+            try await ReceiptImage.prepared(from: data)
+        }
+        #expect(await ReceiptCodeReader.fiscalCode(in: data) == nil)
+    }
+
+    /// A white picture as a PNG, made with one bit for each pixel so that even a huge one stays small.
+    private func blankPicture(width: Int, height: Int) throws -> Data {
+        let rowBytes = (width + 7) / 8
+        let pixels = Data(repeating: 0xFF, count: rowBytes * height)
+        let provider = try #require(CGDataProvider(data: pixels as CFData))
+        let picture = try #require(
+            CGImage(
+                width: width, height: height, bitsPerComponent: 1, bitsPerPixel: 1, bytesPerRow: rowBytes,
+                space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: 0), provider: provider,
+                decode: nil, shouldInterpolate: false, intent: .defaultIntent
+            )
+        )
+        let output = NSMutableData()
+        let destination = try #require(
+            CGImageDestinationCreateWithData(output as CFMutableData, UTType.png.identifier as CFString, 1, nil)
+        )
+        CGImageDestinationAddImage(destination, picture, nil)
+        #expect(CGImageDestinationFinalize(destination))
+        return output as Data
+    }
+
     @Test
     func findsTheCodeInAPhoto() async {
         let code = await ReceiptCodeReader.fiscalCode(in: TestSupport.photo(ofCode: TestSupport.invoicePayload))

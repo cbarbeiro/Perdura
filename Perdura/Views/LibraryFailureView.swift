@@ -9,21 +9,31 @@ struct LibraryFailureView: View {
     @State private var isRestoring = false
 
     var body: some View {
-        ContentUnavailableView {
-            Label("Your receipts could not be opened", systemImage: "exclamationmark.triangle")
-        } description: {
-            switch failure {
-            case .unreadable:
-                Text("They are still on this iPhone. Try again; if it keeps failing, restart the iPhone.")
-            case .newerVersion:
-                Text("They were saved by a newer version of Perdura. Update the app to open them.")
+        MessageScreen(drawingHeight: Theme.symbolHeight) {
+            Image(systemName: "exclamationmark.triangle")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.warning)
+        } words: {
+            Text("Your receipts could not be opened")
+                .font(.title2)
+                .fontWeight(.semibold)
+                .accessibilityAddTraits(.isHeader)
+            VStack {
+                switch failure {
+                case .unreadable:
+                    Text("They are still on this iPhone. Try again; if it keeps failing, restart the iPhone.")
+                case .newerVersion:
+                    Text("They were saved by a newer version of Perdura. Update the app to open them.")
+                }
             }
+            .foregroundStyle(.quiet)
         } actions: {
             Button("Try again", action: library.load)
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.buttonFill)
+                .buttonStyle(.filled)
             if failure == .unreadable {
                 Button("Restore a backup", action: showRestore)
+                    .frame(minHeight: Theme.touchSide)
                     .sheet(isPresented: $isRestoring) {
                         NavigationStack {
                             BackupView(library: library, hasCloseButton: true)

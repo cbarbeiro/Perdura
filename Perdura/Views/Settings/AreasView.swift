@@ -17,6 +17,7 @@ struct AreasView: View {
                     } label: {
                         Label(area.name, systemImage: area.symbol.rawValue)
                             .labelStyle(.row)
+                            .symbolRenderingMode(.monochrome)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(.rect)
                     }
@@ -27,9 +28,13 @@ struct AreasView: View {
                 .onDelete(perform: askToDelete)
             } footer: {
                 Text("Deleting an area keeps its purchases, without an area.")
+                    .foregroundStyle(.quiet)
             }
+            .listRowBackground(Color.surface)
         }
+        .paperForm()
         .navigationTitle("Areas")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 EditButton()

@@ -64,8 +64,9 @@ struct BackupFileTests {
     @Test
     func noticesAnyChange() async throws {
         let data = try await makeBackup()
-        // One changed bit in the salt, the list, and the last photo.
-        for position in [10, 60, data.count - 5] {
+        // One changed bit in the salt, the first length, the first nonce, the list, and the last
+        // photo's seal.
+        for position in [10, 27, 30, 60, data.count - 5] {
             var changed = data
             changed[position] ^= 1
             await #expect(throws: BackupFile.Problem.self) { try await read(changed) }
@@ -77,6 +78,7 @@ struct BackupFileTests {
     func noticesMissingAndExtraParts() async throws {
         let data = try await makeBackup()
         await #expect(throws: BackupFile.Problem.damaged) { try await read(data.dropLast(1)) }
+        await #expect(throws: BackupFile.Problem.damaged) { try await read(data.prefix(data.count / 2)) }
         await #expect(throws: BackupFile.Problem.damaged) { try await read(data + Data([0])) }
 
         // Without its last part, exactly: every part left is still sound.

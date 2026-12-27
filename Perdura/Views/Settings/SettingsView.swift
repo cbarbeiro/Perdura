@@ -14,34 +14,44 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Toggle("Remind me before a warranty ends", isOn: $areRemindersOn)
-                    if areRemindersOn, areNoticesBlocked {
-                        Label("The iPhone is not letting Perdura show notifications.", systemImage: "bell.slash")
-                            .labelStyle(.row)
-                        Button("Open Settings", action: openSettings)
+                Group {
+                    Section {
+                        Toggle("Remind me before a warranty ends", isOn: $areRemindersOn)
+                            .tint(Theme.buttonFill)
+                        if areRemindersOn, areNoticesBlocked {
+                            Label("The iPhone is not letting Perdura show notifications.", systemImage: "bell.slash")
+                                .labelStyle(.row)
+                            Button("Open Settings", action: openSettings)
+                        }
+                    } footer: {
+                        Text("30 days and 7 days before the end, without saying what you bought.")
+                            .foregroundStyle(.quiet)
                     }
-                } footer: {
-                    Text("30 days and 7 days before the end, without saying what you bought.")
-                }
-                Section {
-                    NavigationLink {
-                        AreasView(library: library)
-                    } label: {
-                        Label("Areas", systemImage: "square.grid.2x2")
+                    Section {
+                        NavigationLink {
+                            AreasView(library: library)
+                        } label: {
+                            Label("Areas", systemImage: "square.grid.2x2")
+                        }
+                        NavigationLink {
+                            BackupView(library: library)
+                        } label: {
+                            Label("Backup", systemImage: "lock.doc")
+                        }
                     }
-                    NavigationLink {
-                        BackupView(library: library)
-                    } label: {
-                        Label("Backup", systemImage: "lock.doc")
+                    .labelStyle(.row)
+                    Section("Privacy") {
+                        Text("Perdura has no account and never uses the internet. Your receipts stay on this iPhone, and in its own backup if you have one.")
+                        Text("A photo shows everything printed on the receipt, such as your tax number. Remember that before you share one.")
+                        LabeledContent("Version") {
+                            Text(version)
+                                .foregroundStyle(.quiet)
+                        }
                     }
                 }
-                Section("Privacy") {
-                    Text("Perdura has no account and never uses the internet. Your receipts stay on this iPhone, and in its own backup if you have one.")
-                    Text("A photo shows everything printed on the receipt, such as your tax number. Remember that before you share one.")
-                    LabeledContent("Version") { Text(version) }
-                }
+                .listRowBackground(Color.surface)
             }
+            .paperForm()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

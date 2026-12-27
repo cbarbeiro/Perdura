@@ -5,38 +5,55 @@ import UniformTypeIdentifiers
 struct BackupView: View {
     /// Whether the screen stands on its own, with no other to go back to.
     private let hasCloseButton: Bool
+    /// Whether the recovery code is there from the start. Only a picture for the tests asks for it.
+    private let isCodeShown: Bool
 
     @Environment(\.dismiss) private var dismiss
     @State private var model: BackupModel
     @State private var isPickingFile = false
 
     init(library: Library, hasCloseButton: Bool = false) {
+        self.init(model: BackupModel(library: library), hasCloseButton: hasCloseButton)
+    }
+
+    init(model: BackupModel, hasCloseButton: Bool = false, isCodeShown: Bool = false) {
         self.hasCloseButton = hasCloseButton
-        _model = State(initialValue: BackupModel(library: library))
+        self.isCodeShown = isCodeShown
+        _model = State(initialValue: model)
     }
 
     var body: some View {
         Form {
             // Without an open library there is nothing to back up, only something to restore.
             if model.canMakeBackup {
-                RecoveryCodeSection(model: model)
+                RecoveryCodeSection(model: model, isShown: isCodeShown)
+                    .listRowBackground(Color.surface)
                 Section {
-                    Button("Make a backup", systemImage: "square.and.arrow.up", action: makeBackup)
-                        .labelStyle(.row)
-                        .disabled(!model.hasSavedCode)
-                        .fileMover(
-                            isPresented: $model.isChoosingPlace, file: model.finishedFile,
-                            onCompletion: model.finishBackup, onCancellation: model.cleanUp
-                        )
-                    if let lastBackup = model.lastBackup {
-                        LabeledContent("Last backup") { Text(lastBackup, format: Theme.dateFormat) }
+                    VStack(spacing: Theme.spacing) {
+                        Button("Make a backup", systemImage: "square.and.arrow.up", action: makeBackup)
+                            .buttonStyle(.filled)
+                            .disabled(!model.hasSavedCode)
+                            .fileMover(
+                                isPresented: $model.isChoosingPlace, file: model.finishedFile,
+                                onCompletion: model.finishBackup, onCancellation: model.cleanUp
+                            )
+                        if let lastBackup = model.lastBackup {
+                            LabeledContent("Last backup") { Text(lastBackup, format: Theme.dateFormat) }
+                                .labeledContentStyle(.line)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, Theme.formInset)
+                        }
                     }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 } footer: {
                     Text("One encrypted file with every receipt. Save it outside this iPhone, such as on a computer or a cloud drive.")
+                        .foregroundStyle(.quiet)
                 }
             }
             if model.isWorking {
                 ProgressView("Working. Keep Perdura open.")
+                    .listRowBackground(Color.surface)
             }
             Section {
                 // Any file can be picked: iOS may not know this kind, and the app checks it anyway.
@@ -48,14 +65,18 @@ struct BackupView: View {
                 if model.hasRestored {
                     Label("Your receipts are back", systemImage: "checkmark.circle")
                         .labelStyle(.row)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                 }
             } footer: {
                 Text("Replaces everything in the app with what is in the file.")
+                    .foregroundStyle(.quiet)
             }
+            .listRowBackground(Color.surface)
         }
+        .paperForm()
         .disabled(model.isWorking)
         .navigationTitle("Backup")
+        .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(model.isWorking)
         .interactiveDismissDisabled(model.isWorking)
         .toolbar {

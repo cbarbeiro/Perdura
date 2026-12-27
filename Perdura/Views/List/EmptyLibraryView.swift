@@ -1,33 +1,28 @@
 import SwiftUI
 
-/// The first thing a new user sees.
-///
-/// A row of the list, so that it scrolls with large text. The system's own empty view does not fit
-/// there: inside a row it stretches its button to the bottom of the screen.
+/// The first thing a new user sees: the logo's receipt, what the app does and how to start.
 struct EmptyLibraryView: View {
+    let hasNoPasscode: Bool
     let add: () -> Void
 
     var body: some View {
-        VStack(spacing: Theme.spacing) {
-            Image(systemName: "receipt")
-                .font(.largeTitle)
-                .imageScale(.large)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
+        MessageScreen {
+            ReceiptMark()
+                .fill(.tint)
+        } words: {
             Text("Your receipts, always at hand")
                 .font(.title2)
-                .bold()
+                .fontWeight(.semibold)
+                .accessibilityAddTraits(.isHeader)
             Text("Photograph the receipt of something with a warranty. Perdura keeps it on this iPhone and reminds you before the warranty ends.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
+            if hasNoPasscode {
+                PasscodeWarning()
+                    .padding(.top, Theme.cardPadding)
+            }
+        } actions: {
             Button("Add a purchase", systemImage: "plus", action: add)
-                .labelStyle(.compact)
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.buttonFill)
-                .padding(.top, Theme.smallSpacing)
+                .buttonStyle(.filled)
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Theme.largeSpacing)
     }
 }

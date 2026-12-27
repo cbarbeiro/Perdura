@@ -17,12 +17,17 @@ struct PhotoViewer: View {
                         .ignoresSafeArea()
                         .accessibilityLabel("Photo of the receipt")
                 } else if hasFailed {
-                    ContentUnavailableView("This photo could not be opened", systemImage: "exclamationmark.triangle")
+                    QuietMessage(
+                        title: "This photo could not be opened",
+                        detail: "If you still have the receipt, edit the purchase and add a new photo.",
+                        symbol: "exclamationmark.triangle"
+                    )
                 } else {
                     ProgressView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.canvas)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -14,6 +14,8 @@ struct AreaForm: View {
         NavigationStack {
             Form {
                 TextField("Name", text: $area.name)
+                    .font(.title3)
+                    .listRowBackground(Color.surface)
                 Section("Symbol") {
                     LazyVGrid(columns: columns) {
                         ForEach(AreaSymbol.allCases) { symbol in
@@ -21,12 +23,13 @@ struct AreaForm: View {
                                 area.symbol = symbol
                             } label: {
                                 Image(systemName: symbol.rawValue)
+                                    .symbolRenderingMode(.monochrome)
                                     .font(.title3)
                                     // Larger, the symbol would outgrow the circle that marks it.
                                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                                     .frame(width: Theme.touchSide, height: Theme.touchSide)
-                                    .foregroundStyle(area.symbol == symbol ? AnyShapeStyle(.background) : AnyShapeStyle(.primary))
-                                    .background(area.symbol == symbol ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: .circle)
+                                    .foregroundStyle(area.symbol == symbol ? Color.white : Color.primary)
+                                    .background(area.symbol == symbol ? Color.slip : Color.clear, in: .circle)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(Text(symbol.title))
@@ -34,7 +37,9 @@ struct AreaForm: View {
                         }
                     }
                 }
+                .listRowBackground(Color.surface)
             }
+            .paperForm()
             .navigationTitle("Area")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -42,6 +42,33 @@ struct PurchaseGroupsTests {
         #expect(groups.expired.isEmpty)
     }
 
+    /// The purchase on the slip and the ones in the list are together everything there is, once each.
+    @Test
+    func takesTheNextToEndOutOfTheList() {
+        let groups = PurchaseGroups(purchases, areaID: nil, search: "", today: today)
+        #expect(groups.next?.name == "Tomorrow")
+        #expect(groups.withoutNext.endingSoon.map(\.name) == ["Later this month"])
+        #expect(groups.withoutNext.covered == groups.covered)
+        #expect(groups.withoutNext.withoutWarranty == groups.withoutWarranty)
+        #expect(groups.withoutNext.expired == groups.expired)
+    }
+
+    @Test
+    func takesTheFirstCoveredWhenNothingEndsSoon() {
+        let calm = purchases.filter { $0.name == "Far" || $0.name == "Near" || $0.name == "Gift" }
+        let groups = PurchaseGroups(calm, areaID: nil, search: "", today: today)
+        #expect(groups.next?.name == "Near")
+        #expect(groups.withoutNext.covered.map(\.name) == ["Far"])
+    }
+
+    @Test
+    func hasNoNextWithoutAWarrantyRunning() {
+        let over = purchases.filter { $0.name == "Long gone" || $0.name == "Gift" }
+        let groups = PurchaseGroups(over, areaID: nil, search: "", today: today)
+        #expect(groups.next == nil)
+        #expect(groups.withoutNext == groups)
+    }
+
     @Test
     func searchesWithoutAccentsOrCapitals() {
         var purchase = TestSupport.purchase("Máquina de café")

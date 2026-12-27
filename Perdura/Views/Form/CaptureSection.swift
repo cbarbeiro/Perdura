@@ -1,10 +1,10 @@
 import PhotosUI
 import SwiftUI
-import VisionKit
 
 /// The quick ways to fill in the form: the invoice's code, the camera and the photo library.
 struct CaptureSection: View {
     let draft: PurchaseDraft
+    let ways: [CaptureWay]
 
     @Environment(\.openURL) private var openURL
 
@@ -15,14 +15,10 @@ struct CaptureSection: View {
 
     var body: some View {
         Section {
-            if DataScannerViewController.isSupported {
-                Button("Scan the invoice's QR code", systemImage: "qrcode.viewfinder", action: scanCode)
-            }
-            if VNDocumentCameraViewController.isSupported {
-                Button("Photograph the receipt", systemImage: "camera", action: photograph)
-            }
-            // This button is always there, so it carries what the others open too.
-            Button("Choose from Photos", systemImage: "photo.on.rectangle", action: choosePhotos)
+            CaptureButtons(ways: ways, start: start)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
                 .photosPicker(
                     isPresented: $isPickingPhotos,
                     selection: $picked,
@@ -47,33 +43,51 @@ struct CaptureSection: View {
                 } message: {
                     Text("Allow the camera in Settings, or choose a photo you already have.")
                 }
-            if draft.hasReadCode {
-                Label("Invoice code read. Check the details below.", systemImage: "checkmark.circle")
-                    .foregroundStyle(.secondary)
-            }
-            if draft.isWorking {
-                ProgressView("Preparing the photos")
-            }
-            if draft.photoCount > 0 {
-                FormPhotos(draft: draft)
+            if hasNews {
+                VStack(alignment: .leading, spacing: Theme.spacing) {
+                    if draft.hasReadCode {
+                        Label {
+                            Text("Invoice code read. Check the details below.")
+                        } icon: {
+                            Image(systemName: "checkmark.circle")
+                                .foregroundStyle(.tint)
+                        }
+                        .labelStyle(.compact)
+                    }
+                    if draft.isWorking {
+                        ProgressView("Preparing the photos")
+                    }
+                    if draft.photoCount > 0 {
+                        FormPhotos(draft: draft)
+                    }
+                }
+                // In line with the texts of the form, and clear of the section's rounded corner.
+                .listRowInsets(EdgeInsets(top: Theme.spacing, leading: Theme.formInset, bottom: 0, trailing: 0))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
         } header: {
             Text("Receipt")
         } footer: {
             if draft.photoCount == 0 {
                 Text("Add a photo of the whole receipt: the shop can ask for it, and printed ones fade.")
+                    .foregroundStyle(.quiet)
             }
         }
-        .labelStyle(.row)
         .disabled(draft.isWorking)
     }
 
-    private func scanCode() {
-        Task { await open(.code) }
+    /// Whether there is anything to show under the buttons.
+    private var hasNews: Bool {
+        draft.hasReadCode || draft.isWorking || draft.photoCount > 0
     }
 
-    private func photograph() {
-        Task { await open(.document) }
+    private func start(_ way: CaptureWay) {
+        switch way {
+        case .code: Task { await open(.code) }
+        case .camera: Task { await open(.document) }
+        case .photos: isPickingPhotos = true
+        }
     }
 
     private func open(_ use: CameraUse) async {
@@ -82,10 +96,6 @@ struct CaptureSection: View {
         } else {
             isExplainingAccess = true
         }
-    }
-
-    private func choosePhotos() {
-        isPickingPhotos = true
     }
 
     /// Reads the pictures picked in Photos. Emptying the selection lets the same one be picked again.

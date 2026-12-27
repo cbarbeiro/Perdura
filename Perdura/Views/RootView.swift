@@ -24,6 +24,8 @@ struct RootView: View {
             switch library.state {
             case .waiting:
                 ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.canvas)
             case .ready:
                 PurchaseList(library: library, hasNoPasscode: lock.hasNoPasscode)
             case .failed(let failure):

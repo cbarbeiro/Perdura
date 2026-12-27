@@ -37,6 +37,22 @@ struct PurchaseGroups: Equatable, Sendable {
         endingSoon.isEmpty && covered.isEmpty && withoutWarranty.isEmpty && expired.isEmpty
     }
 
+    /// The purchase whose warranty ends next, if any is running.
+    var next: Purchase? {
+        endingSoon.first ?? covered.first
+    }
+
+    /// The same groups without the purchase whose warranty ends next, for the list below it.
+    var withoutNext: PurchaseGroups {
+        var others = self
+        if others.endingSoon.isEmpty {
+            others.covered = Array(covered.dropFirst())
+        } else {
+            others.endingSoon.removeFirst()
+        }
+        return others
+    }
+
     private static func end(_ purchase: Purchase) -> Day {
         purchase.warrantyEnd ?? purchase.purchasedOn
     }

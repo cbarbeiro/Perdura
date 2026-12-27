@@ -14,11 +14,13 @@ struct CodeScannerScreen: View {
         NavigationStack {
             ZStack {
                 if hasFailed {
-                    ContentUnavailableView(
-                        "The camera is not available",
-                        systemImage: "exclamationmark.triangle",
-                        description: Text("Close this screen and photograph the receipt, or type the details.")
+                    QuietMessage(
+                        title: "The camera is not available",
+                        detail: "Close this screen and photograph the receipt, or type the details.",
+                        symbol: "exclamationmark.triangle"
                     )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.canvas)
                 } else {
                     CodeScanner(read: read, failed: fail)
                         .ignoresSafeArea()
@@ -28,10 +30,10 @@ struct CodeScannerScreen: View {
                 if !hasFailed {
                     Text(hint)
                         .multilineTextAlignment(.center)
-                        .padding()
+                        .padding(Theme.cardPadding)
                         .frame(maxWidth: .infinity)
-                        .background(.regularMaterial, in: .rect(cornerRadius: Theme.cornerRadius))
-                        .padding()
+                        .background(.regularMaterial, in: .rect(cornerRadius: Theme.cardRadius))
+                        .padding(Theme.screenMargin)
                 }
             }
             .navigationTitle("Invoice code")

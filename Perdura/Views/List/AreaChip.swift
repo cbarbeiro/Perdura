@@ -10,10 +10,11 @@ struct AreaChip<Content: View>: View {
         Button(action: select) {
             content
                 .font(.subheadline)
-                .padding(.horizontal)
-                .frame(minHeight: Theme.touchSide)
-                .foregroundStyle(isSelected ? AnyShapeStyle(.background) : AnyShapeStyle(.primary))
-                .background(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.fill.secondary), in: .capsule)
+                .padding(.horizontal, Theme.cardPadding)
+                .padding(.vertical, Theme.compactSpacing)
+                .frame(minHeight: Theme.touchSide, maxHeight: .infinity)
+                .foregroundStyle(isSelected ? Color.white : Color.primary)
+                .background(isSelected ? Color.slip : Color.surface, in: .capsule)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

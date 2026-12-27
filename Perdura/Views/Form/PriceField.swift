@@ -7,18 +7,13 @@ struct PriceField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.smallSpacing) {
-            HStack {
-                TextField("Price", text: $text)
-                    .keyboardType(.decimalPad)
-                Text(verbatim: "€")
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-            }
+            FormField(title: "Price", text: $text, unit: "€")
+                .keyboardType(.decimalPad)
             if isWrong {
                 Label("Type a price such as 24.20", systemImage: "exclamationmark.circle")
                     .labelStyle(.compact)
-                    .font(.footnote)
-                    .foregroundStyle(.red)
+                    .font(.subheadline)
+                    .foregroundStyle(.danger)
             }
         }
     }

@@ -10,7 +10,7 @@ struct FormPhotos: View {
                 ForEach(draft.photos.enumerated(), id: \.element.id) { index, photo in
                     ReceiptThumbnail(photo: photo, symbol: .tag)
                         .frame(width: Theme.formPhotoSide, height: Theme.formPhotoSide)
-                        .clipShape(.rect(cornerRadius: Theme.cornerRadius))
+                        .clipShape(.rect(cornerRadius: Theme.innerRadius))
                         .accessibilityElement()
                         .accessibilityLabel("Photo \(index + 1) of \(draft.photoCount)")
                         .overlay(alignment: .topTrailing) {

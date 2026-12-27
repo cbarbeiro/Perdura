@@ -57,6 +57,9 @@ struct ResourceTests {
         for symbol in AreaSymbol.allCases {
             #expect(UIImage(systemName: symbol.rawValue) != nil, "\(symbol.rawValue)")
         }
+        for way in CaptureWay.allCases {
+            #expect(UIImage(systemName: way.symbol) != nil, "\(way.symbol)")
+        }
         let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
         var count = 0
         for case let file as URL in files where file.pathExtension == "swift" {

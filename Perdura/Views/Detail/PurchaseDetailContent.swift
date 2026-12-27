@@ -12,46 +12,33 @@ struct PurchaseDetailContent: View {
     @State private var problem: LocalizedStringResource?
 
     var body: some View {
-        List {
-            Section {
-                WarrantyCard(purchase: purchase, today: today)
-            }
-            Section("Receipt") {
-                ReceiptPhotos(files: library.files, purchase: purchase)
-            }
-            Section("Details") {
-                if let area = library.area(purchase.areaID) {
-                    LabeledContent("Area") { Text(area.name) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.largeSpacing) {
+                VStack(spacing: 0) {
+                    LongName(name: purchase.name)
+                    WarrantySlip(purchase: purchase, today: today)
+                        .accessibilityElement(children: .combine)
                 }
-                if !purchase.shop.isEmpty {
-                    LabeledContent("Shop") { Text(purchase.shop) }
+                VStack(spacing: Theme.compactSpacing) {
+                    SectionTitle("Receipt")
+                    ReceiptPhotos(files: library.files, purchase: purchase)
                 }
-                if let price = purchase.price {
-                    LabeledContent("Price") { Text(price, format: .currency(code: Theme.currency)) }
+                VStack(spacing: Theme.compactSpacing) {
+                    SectionTitle("Details")
+                    PurchaseLines(purchase: purchase, area: library.area(purchase.areaID))
                 }
-                LabeledContent("Bought on") { Text(purchase.purchasedOn.date(), format: Theme.dateFormat) }
-                if let deliveredOn = purchase.deliveredOn {
-                    LabeledContent("Delivered on") { Text(deliveredOn.date(), format: Theme.dateFormat) }
+                if !purchase.notes.isEmpty {
+                    VStack(spacing: Theme.compactSpacing) {
+                        SectionTitle("Notes")
+                        Text(purchase.notes)
+                            .textSelection(.enabled)
+                            .card()
+                    }
                 }
-                if !purchase.serialNumber.isEmpty {
-                    LabeledContent("Serial number") { Text(purchase.serialNumber).textSelection(.enabled) }
-                }
-                if !purchase.documentNumber.isEmpty {
-                    LabeledContent("Invoice number") { Text(purchase.documentNumber).textSelection(.enabled) }
-                }
-                if let atcud = purchase.atcud {
-                    LabeledContent("ATCUD") { Text(atcud).textSelection(.enabled) }
-                }
-            }
-            if !purchase.notes.isEmpty {
-                Section("Notes") {
-                    Text(purchase.notes)
-                        .textSelection(.enabled)
-                }
-            }
-            Section {
                 Button("Delete this purchase", systemImage: "trash", role: .destructive, action: askToDelete)
-                    .labelStyle(.row)
+                    .labelStyle(.compact)
+                    .foregroundStyle(.danger)
+                    .frame(maxWidth: .infinity, minHeight: Theme.touchSide)
                     .confirmationDialog(
                         "Delete this purchase and its photos?",
                         isPresented: $isConfirmingDeletion,
@@ -62,7 +49,10 @@ struct PurchaseDetailContent: View {
                         Text("This cannot be undone.")
                     }
             }
+            .padding(.horizontal, Theme.screenMargin)
+            .padding(.vertical, Theme.compactSpacing)
         }
+        .background(Color.canvas)
         .navigationTitle(purchase.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

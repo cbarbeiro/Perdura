@@ -5,25 +5,24 @@ struct ShieldView: View {
     let lock: AppLock
 
     var body: some View {
-        VStack(spacing: Theme.largeSpacing) {
-            Image(systemName: "lock.shield")
-                .font(.largeTitle)
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
+        MessageScreen {
+            ReceiptMark()
+                .fill(.tint)
+        } words: {
             Text("Perdura is locked")
                 .font(.title2)
-                .bold()
+                .fontWeight(.semibold)
+                .accessibilityAddTraits(.isHeader)
+        } actions: {
             Button("Unlock", systemImage: "lock.open", action: unlock)
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.buttonFill)
-                .controlSize(.large)
+                .buttonStyle(.filled)
                 .disabled(lock.isChecking)
         }
         // Not locked, the app is only hidden for a moment: nothing to read or press.
         .opacity(lock.isLocked ? 1 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.background)
+        // Behind the words and never faded: this is what hides the receipts.
+        .background(Color.canvas)
     }
 
     private func unlock() {

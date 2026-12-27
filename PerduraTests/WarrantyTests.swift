@@ -38,6 +38,38 @@ struct WarrantyTests {
     }
 
     @Test
+    func countsDaysToTheEndAndThenWholeMonths() {
+        #expect(TimeLeft(from: today, until: today) == .days(0))
+        #expect(TimeLeft(from: today, until: today.adding(days: 1)) == .days(1))
+        #expect(TimeLeft(from: today, until: today.adding(days: 90)) == .days(90))
+        #expect(TimeLeft(from: today, until: today.adding(days: 91)) == .months(2))
+        // One day short of three years: never more than there is.
+        #expect(TimeLeft(from: today, until: today.adding(months: 36).adding(days: -1)) == .months(35))
+        #expect(TimeLeft(from: today, until: today.adding(days: -5)) == .days(0))
+    }
+
+    @Test
+    func knowsWhichShareIsLeft() {
+        var purchase = TestSupport.purchase(on: "2026-06-15")
+        purchase.warranty = .until(today.adding(days: 100))
+        #expect(purchase.shareLeft(on: today) == 1)
+        #expect(purchase.shareLeft(on: today.adding(days: 75)) == 0.25)
+        #expect(purchase.shareLeft(on: today.adding(days: 100)) == 0)
+        #expect(purchase.shareLeft(on: today.adding(days: 500)) == 0)
+        // Bought on a day still to come, such as an order paid in advance.
+        #expect(purchase.shareLeft(on: today.adding(days: -10)) == 1)
+    }
+
+    @Test
+    func aWarrantyWithoutLengthHasNothingLeft() {
+        var purchase = TestSupport.purchase(on: "2026-06-15")
+        purchase.warranty = .until(today)
+        #expect(purchase.shareLeft(on: today) == 0)
+        purchase.warranty = .noWarranty
+        #expect(purchase.shareLeft(on: today) == 0)
+    }
+
+    @Test
     func isStoredAndReadBack() throws {
         let all: [Warranty] = [.noWarranty, .months(18), .until(today)]
         #expect(try JSONDecoder().decode([Warranty].self, from: JSONEncoder().encode(all)) == all)

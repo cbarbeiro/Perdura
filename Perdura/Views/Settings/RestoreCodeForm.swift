@@ -16,17 +16,25 @@ struct RestoreCodeForm: View {
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                     if let problem = model.codeProblem {
-                        Label { Text(problem) } icon: { Image(systemName: "exclamationmark.circle") }
-                            .labelStyle(.row)
-                            .foregroundStyle(.red)
+                        Label {
+                            Text(problem)
+                        } icon: {
+                            Image(systemName: "exclamationmark.circle")
+                                .foregroundStyle(.danger)
+                        }
+                        .labelStyle(.row)
+                        .foregroundStyle(.danger)
                     }
                     if model.isWorking {
                         ProgressView()
                     }
                 } footer: {
                     Text("The code you saved when this backup was made.")
+                        .foregroundStyle(.quiet)
                 }
+                .listRowBackground(Color.surface)
             }
+            .paperForm()
             .navigationTitle("Open the backup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

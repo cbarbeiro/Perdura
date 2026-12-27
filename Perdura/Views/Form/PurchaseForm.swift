@@ -4,6 +4,8 @@ import SwiftUI
 struct PurchaseForm: View {
     let library: Library
     @Bindable var draft: PurchaseDraft
+    /// The ways in to offer: the ones this device has, except in a picture for the tests.
+    var ways = CaptureWay.available
 
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingDiscard = false
@@ -11,29 +13,35 @@ struct PurchaseForm: View {
     var body: some View {
         NavigationStack {
             Form {
-                CaptureSection(draft: draft)
-                Section("Purchase") {
-                    TextField("What did you buy?", text: $draft.name)
-                    TextField("Shop", text: $draft.shop)
-                        .textContentType(.organizationName)
-                    Picker("Area", selection: $draft.areaID) {
-                        Text("None").tag(UUID?.none)
-                        ForEach(library.areas) { area in
-                            Label(area.name, systemImage: area.symbol.rawValue).tag(Optional(area.id))
+                Group {
+                    CaptureSection(draft: draft, ways: ways)
+                    Section {
+                        NameField(text: $draft.name)
+                        FormField(title: "Shop", text: $draft.shop)
+                            .textContentType(.organizationName)
+                        AreaPicker(areas: library.areas, selection: $draft.areaID)
+                        PriceField(text: $draft.priceText, isWrong: draft.isPriceWrong)
+                    } header: {
+                        Text("Purchase")
+                    } footer: {
+                        if draft.name.trimmed.isEmpty {
+                            Text("Give it a name to save it.")
+                                .foregroundStyle(.quiet)
                         }
                     }
-                    PriceField(text: $draft.priceText, isWrong: draft.isPriceWrong)
+                    WarrantySection(draft: draft)
+                    Section("More details") {
+                        FormField(title: "Serial number", text: $draft.serialNumber)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                        FormField(title: "Invoice number", text: $draft.documentNumber)
+                            .autocorrectionDisabled()
+                        TextField("Notes", text: $draft.notes, axis: .vertical)
+                    }
                 }
-                WarrantySection(draft: draft)
-                Section("More details") {
-                    TextField("Serial number", text: $draft.serialNumber)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                    TextField("Invoice number", text: $draft.documentNumber)
-                        .autocorrectionDisabled()
-                    TextField("Notes", text: $draft.notes, axis: .vertical)
-                }
+                .listRowBackground(Color.surface)
             }
+            .paperForm()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(draft.isNew ? "New purchase" : "Edit purchase")
             .navigationBarTitleDisplayMode(.inline)

@@ -39,6 +39,14 @@ struct Purchase: Identifiable, Hashable, Codable, Sendable {
         WarrantyStatus(end: warrantyEnd, today: today)
     }
 
+    /// The share of the warranty that is left on a day, from 0 to 1.
+    func shareLeft(on today: Day) -> Double {
+        guard let warrantyEnd else { return 0 }
+        let length = warrantyStart.days(until: warrantyEnd)
+        guard length > 0 else { return 0 }
+        return min(max(Double(today.days(until: warrantyEnd)) / Double(length), 0), 1)
+    }
+
     /// Whether the purchase answers a search.
     func matches(_ search: String) -> Bool {
         [name, shop, notes, serialNumber, documentNumber, atcud ?? ""].contains { $0.localizedStandardContains(search) }

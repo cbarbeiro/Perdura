@@ -35,12 +35,15 @@ apps/Perdura/
 │   ├── Backup/          # the encrypted file and its recovery code
 │   ├── Lock/            # Face ID and the screen that covers the app
 │   ├── Reminders/       # which notifications come, and when
-│   ├── Views/           # the screens
+│   ├── Views/           # the screens; Views/Slip/ holds the torn slip they share
+│   ├── Theme.swift      # sizes, spacing and timings; the colours are in Assets.xcassets
 │   ├── PreviewData/     # made-up purchases, in debug builds only
 │   └── *.xcstrings      # the Portuguese and English texts
 ├── PerduraTests/        # the unit tests; ScreenTests also saves a picture of each screen
-├── PerduraUITests/      # taps through the main flows, as a user would
-└── design/              # make-app-icon.py draws the logo: the app icon in light, dark and tinted
+├── PerduraUITests/      # taps through the main flows, as a user would, and Xcode's accessibility audit
+├── design/              # brief.md: what each screen is for, and why it looks as it does;
+│                        # make-app-icon.py draws the logo: the app icon in light, dark and tinted
+└── qa/                  # test-plan.md: what has to work, and how we know
 ```
 
 The three source folders are kept in step with the disk by Xcode: a Swift file saved in one of them joins its target without any change to the project file.
@@ -58,7 +61,7 @@ From the Developer-iOS project folder, through the project's wrapper (`execution
 | `run Perdura` | Builds, installs and starts the app in the iOS Simulator |
 | `install Perdura` | Builds and signs a debug version, installs it on the iPhone connected by cable and starts it. The wrapper gives the signing team itself; the project names none |
 
-`test` leaves pictures of the screens (light, dark, large text and Portuguese) in `.tmp/ios-build/Perdura/screens/`. Look at them after a change to a screen: the tests only prove that each was drawn, not that it looks right. The code scanner and the document camera are not among them, since the Simulator has no camera.
+`test` leaves pictures of the screens in `.tmp/ios-build/Perdura/screens/`: each in light, dark, large text and on a small iPhone, the main ones also in Portuguese and at the largest text size, and some on their side or scrolled to the end. Look at them after a change to a screen: the tests only prove that each was drawn, not that it looks right. The code scanner and the document camera are not among them, since the Simulator has no camera.
 
 The screen tests start the app with the argument `-screen-tests`, which shows made-up purchases from a temporary folder and leaves the lock off. That switch, like the one for the unit tests, is compiled only into debug builds for the Simulator: an app on an iPhone has neither, whatever its build. Not covered by them: the lock itself, the camera, choosing a photo, and making or restoring a backup file.
 
@@ -90,9 +93,13 @@ None. The logo is our own work, drawn by `design/make-app-icon.py`; the symbols 
 
 ## Not done yet
 
-In this order; the first three come before the app is installed on an iPhone for real use (Developer-iOS, `directives/ios-development.md`):
+The design (`design/brief.md`), the quality check (`qa/test-plan.md`) and the security check were finished in the Simulator on 2026-12-27. What is left needs an iPhone, in this order:
 
-1. **Design:** the redesign, with its brief in `design/brief.md`.
-2. **Quality check:** the test plan in `qa/test-plan.md` and a report.
-3. **Security check:** a test against the OWASP MASVS controls and a report. The first version had an independent code review, not this check.
-4. **Trial with real receipts:** the QR form comes from secondary sources, so it needs checking on real invoices.
+1. **On a real iPhone** (steps Q-41 to Q-49 of the test plan): the locked files, Face ID, the app switcher, the live camera and scanner, a reminder, VoiceOver, a backup saved and restored, and the slip in sunlight. Q-41 to Q-46 come before any real receipt is trusted to the app.
+2. **Trial with real receipts:** the QR form comes from secondary sources, so it needs checking on real invoices.
+
+For the user to decide:
+
+- Whether showing the recovery code should ask for Face ID again. Today the open app is enough.
+- Whether it is fine that the recovery code stays in the keychain when the app is removed. It helps after a new installation, and only this app on this iPhone can read it.
+- What to show when the receipts come from a newer version of the app. Today the only button is "Try again", which cannot help until the app is updated.

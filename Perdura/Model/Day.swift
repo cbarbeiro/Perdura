@@ -85,6 +85,12 @@ struct Day: Hashable, Sendable {
         return calendar.dateComponents([.day], from: date(in: .gmt), to: other.date(in: .gmt)).day ?? 0
     }
 
+    /// How many whole months there are from this day to another; negative when the other is earlier.
+    func months(until other: Day) -> Int {
+        let calendar = Self.calendar(in: .gmt)
+        return calendar.dateComponents([.month], from: date(in: .gmt), to: other.date(in: .gmt)).month ?? 0
+    }
+
     /// The Gregorian calendar in a time zone, whatever calendar the iPhone shows.
     static func calendar(in timeZone: TimeZone) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)

@@ -42,6 +42,11 @@ struct FiscalCodeTests {
         "A:501234567*F:20260301*G:*O:1.00",
         "A:501234567*F:20260301*G:FR 1/1*O:1.00*javascript:alert(1)",
         "A:501234567*D:NC*F:20260301*G:NC 1/1*O:1.00",
+        // Invisible characters that turn the text around, and years no invoice has.
+        "A:501234567*F:20260301*G:FR\u{202E}1/1*O:1.00",
+        "A:501234567*F:00000301*G:FR 1/1*O:1.00",
+        "A:501234567*F:99990301*G:FR 1/1*O:1.00",
+        "WIFI:T:WPA;S:Example;P:example;;",
     ])
     func refusesAnythingElse(payload: String) {
         #expect(FiscalCode(payload: payload) == nil)

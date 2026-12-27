@@ -1,78 +1,46 @@
 import SwiftUI
 
-/// The app's main screen: every purchase, grouped by where its warranty stands.
+/// The app's main screen: every purchase, with the warranty that ends next first.
 struct PurchaseList: View {
     let library: Library
     let hasNoPasscode: Bool
 
     @Environment(\.scenePhase) private var scenePhase
 
-    @State private var search = ""
+    @State private var search: String
     @State private var areaID: UUID?
     @State private var today = Day(.now)
     @State private var newPurchase: PurchaseDraft?
     @State private var isShowingSettings = false
 
-    var body: some View {
-        let groups = PurchaseGroups(library.purchases, areaID: areaID, search: search, today: today)
+    /// Opens the list, already searching or showing one area if asked to.
+    init(library: Library, hasNoPasscode: Bool, search: String = "", areaID: UUID? = nil) {
+        self.library = library
+        self.hasNoPasscode = hasNoPasscode
+        _search = State(initialValue: search)
+        _areaID = State(initialValue: areaID)
+    }
 
+    var body: some View {
         NavigationStack {
-            List {
-                if hasNoPasscode {
-                    Section {
-                        Label(
-                            "This iPhone has no passcode, so anyone holding it can open your receipts. Set one in Settings.",
-                            systemImage: "lock.open.trianglebadge.exclamationmark"
-                        )
-                        .labelStyle(.row)
-                    }
-                }
+            ZStack {
                 if library.purchases.isEmpty {
-                    // A row, not an overlay: with large text it would cover the warning above.
-                    Section {
-                        EmptyLibraryView(add: add)
-                            .listRowBackground(Color.clear)
-                    }
+                    EmptyLibraryView(hasNoPasscode: hasNoPasscode, add: add)
                 } else {
-                    Section {
-                        AreaBar(areas: library.areas, selection: $areaID)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
-                    }
-                    .listSectionMargins(.horizontal, 0)
-                    .listSectionSeparator(.hidden)
-                }
-                PurchaseSection(title: "Ending soon", purchases: groups.endingSoon, library: library, today: today)
-                PurchaseSection(title: "Covered", purchases: groups.covered, library: library, today: today)
-                PurchaseSection(title: "No warranty", purchases: groups.withoutWarranty, library: library, today: today)
-                PurchaseSection(title: "Expired", purchases: groups.expired, library: library, today: today)
-            }
-            .listSectionSpacing(.compact)
-            .overlay {
-                if !library.purchases.isEmpty, groups.isEmpty {
-                    if search.isEmpty {
-                        ContentUnavailableView("Nothing in this area yet", systemImage: "tray")
-                    } else {
-                        ContentUnavailableView.search
-                    }
+                    FilledLibraryView(
+                        library: library, hasNoPasscode: hasNoPasscode, today: today,
+                        search: $search, areaID: $areaID, add: add
+                    )
                 }
             }
             .navigationTitle("Perdura")
-            .searchable(text: $search, prompt: "Name, shop or number")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: UUID.self) { id in
                 PurchaseDetail(library: library, purchaseID: id, today: today)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings", systemImage: "gearshape", action: showSettings)
-                }
-                DefaultToolbarItem(kind: .search, placement: .bottomBar)
-                ToolbarSpacer(.flexible, placement: .bottomBar)
-                ToolbarItem(placement: .bottomBar) {
-                    Button("Add a purchase", systemImage: "plus", action: add)
-                        .buttonStyle(.borderedProminent)
-                        .tint(Theme.buttonFill)
                 }
             }
         }
@@ -82,12 +50,17 @@ struct PurchaseList: View {
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(library: library)
         }
+        .sensoryFeedback(.success, trigger: library.purchases.count) { old, new in new > old }
         .onChange(of: scenePhase) {
             // The app can stay open past midnight.
             today = Day(.now)
         }
         .onChange(of: library.areas) {
             if library.area(areaID) == nil { areaID = nil }
+        }
+        .onChange(of: library.purchases.isEmpty) {
+            // An empty library shows neither the search field nor the areas, so nothing could undo them.
+            if library.purchases.isEmpty { (search, areaID) = ("", nil) }
         }
     }
 

@@ -144,6 +144,18 @@ struct LibraryTests {
         #expect(open().state == .failed(.newerVersion))
     }
 
+    /// A photo's name comes from its identifier, so a changed list must not be able to point elsewhere.
+    @Test
+    func refusesAListWhosePhotoIsAPath() throws {
+        let library = open()
+        try library.save(TestSupport.purchase(), adding: [TestSupport.plainPhoto()])
+        let photoID = try #require(library.contents.photoIDs.first)
+        let list = String(decoding: try JSONEncoder().encode(library.contents), as: UTF8.self)
+        let changed = list.replacing(photoID.uuidString, with: "..\\/..\\/settings")
+        #expect(changed != list)
+        #expect(throws: DecodingError.self) { try LibraryFiles.decode(Data(changed.utf8)) }
+    }
+
     @Test
     func aFailedSaveChangesNothing() throws {
         let library = open()

@@ -8,8 +8,7 @@ import XCTest
 /// XCTest, not Swift Testing: only XCTest can drive an app from outside.
 @MainActor
 final class MainFlowTests: XCTestCase {
-    /// How long to wait for a screen, in seconds. Generous: the Simulator can be slow at first.
-    private static let patience = 10.0
+    private static let patience = XCUIApplication.patience
 
     // MARK: - Purchases
 
@@ -80,6 +79,18 @@ final class MainFlowTests: XCTestCase {
 
     // MARK: - Finding
 
+    /// The slip at the top is the purchase whose warranty ends next, and the only entry for it.
+    func testOpeningTheWarrantyThatEndsNext() {
+        let app = startApp()
+        XCTAssertTrue(row("Dishwasher", in: app).waitForExistence(timeout: Self.patience))
+        XCTAssertEqual(
+            app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", "Dishwasher")).count, 1,
+            "The slip is the purchase, not a second entry for it"
+        )
+        open("Dishwasher", in: app)
+        XCTAssertTrue(app.navigationBars["Dishwasher"].waitForExistence(timeout: Self.patience))
+    }
+
     func testChoosingAnArea() {
         let app = startApp()
         tapWhenReady(app.buttons["Kitchen"])
@@ -124,20 +135,10 @@ final class MainFlowTests: XCTestCase {
 
     // MARK: - Steps
 
-    /// Starts the app in English, with made-up purchases and the settings of a new user.
-    ///
-    /// Reminders are off, so that iOS does not ask about notifications in the middle of a test.
+    /// Starts the app; the test ends at its first failure, since the next step would fail too.
     private func startApp() -> XCUIApplication {
         continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launchArguments = [
-            "-screen-tests",
-            "-AppleLanguages", "(en)", "-AppleLocale", "en_GB",
-            "-areRemindersOn", "NO", "-hasSavedRecoveryCode", "NO",
-        ]
-        app.launch()
-        XCTAssertTrue(app.buttons["Add a purchase"].waitForExistence(timeout: Self.patience))
-        return app
+        return .started()
     }
 
     /// The row whose text starts with the given name.

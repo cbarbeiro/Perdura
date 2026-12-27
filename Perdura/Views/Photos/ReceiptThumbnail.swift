@@ -10,15 +10,18 @@ struct ReceiptThumbnail: View {
 
     var body: some View {
         Rectangle()
-            .fill(.fill.tertiary)
-            .overlay {
+            .fill(.accentSoft)
+            // From the top: that is where a receipt names the shop.
+            .overlay(alignment: image == nil ? .center : .top) {
                 if let image {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
                 } else {
                     Image(systemName: symbol.rawValue)
-                        .foregroundStyle(.secondary)
+                        .symbolRenderingMode(.monochrome)
+                        .font(.title3)
+                        .foregroundStyle(.tint)
                 }
             }
             .clipped()

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One purchase in the list: its photo, what it is and where its warranty stands.
+/// One purchase in the list, on its own card: its photo, what it is and how long it is covered.
 struct PurchaseRow: View {
     let purchase: Purchase
     let symbol: AreaSymbol
@@ -16,7 +16,7 @@ struct PurchaseRow: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 ReceiptThumbnail(photo: photo, symbol: symbol)
                     .frame(width: Theme.rowPhotoSide, height: Theme.rowPhotoSide)
-                    .clipShape(.rect(cornerRadius: Theme.cornerRadius))
+                    .clipShape(.rect(cornerRadius: Theme.innerRadius))
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: Theme.smallSpacing) {
@@ -25,12 +25,13 @@ struct PurchaseRow: View {
                 if !summary.isEmpty {
                     Text(summary)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                 }
-                WarrantyLabel(status: purchase.status(on: today))
+                RowStatus(purchase: purchase, today: today)
                     .font(.subheadline)
             }
         }
+        .card()
         .accessibilityElement(children: .combine)
     }
 
