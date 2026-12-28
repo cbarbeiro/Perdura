@@ -96,4 +96,10 @@ None. The logo is our own work, drawn by `design/make-app-icon.py`; the symbols 
 The design (`design/brief.md`), the quality check (`qa/test-plan.md`) and the security check were finished in the Simulator on 2026-12-27. What is left needs an iPhone, in this order:
 
 1. **On a real iPhone** (steps Q-41 to Q-49 and Q-51 of the test plan): the locked files, Face ID, the app switcher, the live camera and scanner, a reminder, VoiceOver, a backup saved and restored, the recovery code, and the slip in sunlight. Q-41 to Q-46 and Q-51 come before any real receipt is trusted to the app.
-2. **Trial with real receipts:** the QR form comes from secondary sources, so it needs checking on real invoices.
+2. **Trial with real receipts:** the QR form comes from secondary sources, so it needs checking on real invoices. Try 10 receipts: at least 9 codes read, each purchase saved in under 15 seconds.
+
+The build script accepts the app for the iPhone since 2026-12-26; no install had been tried by 2026-12-28.
+
+**Before any release:** check App Store Connect and trademarks for the name.
+
+**Ideas for later:** repairs (6 more months of warranty each), tags, PDF export, contracts with a lock-in period, the App Store.
