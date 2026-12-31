@@ -21,14 +21,15 @@ Perdura tells someone what is still under warranty and what runs out next, and h
 | 3 years of warranty as the starting point, always changeable | The legal warranty of new goods in Portugal; used goods can have less |
 | A backup opens only with a recovery code the app makes | A copy of the file alone must be worthless. Whoever loses the code cannot open the backup, on purpose |
 | The code stays in this iPhone's keychain, also after the app is removed | It must not travel beside the backup, and a new installation on the same iPhone finds it |
-| A backup stops when a photo cannot be read | A backup without it would look complete |
+| A backup stops when a photo that is there cannot be read | A backup without it would look complete. A photo the iPhone no longer has is left out, and the app says how many |
 | The slip at the top is the purchase that ends next, not a summary | It is the one thing to act on, and it opens that purchase |
 | Time left is rounded down | The app never promises more than there is |
 
 ## What must not break
 
 - **Saved lists from earlier versions still open.** `LibraryContents`, `Purchase` and `Area` are read by Swift's automatic decoding, so a new field that is not optional makes every earlier list unreadable, even when the field has a default value. Make it optional or decode it by hand, and add a test that reads a list saved in the old form. There is no such test yet: the first change to the stored form adds it. The case names of `Warranty` and the way `Day` is written are part of the saved form too. An older app ignores a field it does not know and drops it at its next save: raise `LibraryContents.currentVersion` when that loss or a misreading would matter.
-- **Editing a purchase keeps every field.** The form builds the whole purchase again in `PurchaseDraft.purchase`. A new optional field that is left out there still compiles, and is lost each time a purchase is edited.
+- **Editing a purchase keeps every field.** The form takes a purchase apart in the `init` of `PurchaseDraft` and builds it again in its `purchase`. A new optional field that is missing in either place still compiles, and is lost each time a purchase is edited. Give the new field a value in `editingChangesOnlyWhatWasChanged` (`PurchaseDraftTests.swift`): that test does not notice a field it does not set.
+- **The shop's name comes back for the next invoice.** `Library.shopName(taxID:)` offers the last name saved under an invoice's tax number, so a marketplace typed there is offered for that seller's next invoice too.
 - **Earlier backups still open.** They hold the same list. The mark `PERDBKP1`, the key purpose and the layout in `BackupFile.swift` change only together with a new version that still reads the old one.
 - **A list that cannot be read is never written over,** and a failed save or restore leaves the earlier one whole.
 - **Every file keeps complete protection,** and the contents stay covered in the app switcher.
@@ -42,7 +43,7 @@ A change to storage, backup, lock, import or reminders needs `ios-cybersec` as w
 
 | For a change to | Start with |
 |---|---|
-| What is stored | `Perdura/Model/Purchase.swift` (the fields there are, and what the search looks at), `Perdura/Storage/LibraryContents.swift`, `LibraryFiles.swift`, then `Perdura/Views/Form/PurchaseDraft.swift` and `PurchaseForm.swift` |
+| What is stored | `Perdura/Model/Purchase.swift` (the fields there are, and what the search looks at), `Perdura/Storage/LibraryContents.swift`, `LibraryFiles.swift`, then `Perdura/Views/Form/PurchaseDraft.swift` and `PurchaseForm.swift`, and `Perdura/Views/Detail/PurchaseLines.swift`, which shows it. Tests: `LibraryTests.swift`, `PurchaseDraftTests.swift`, `PurchaseGroupsTests.swift` (search), `ScreenTests.swift` |
 | Backup and recovery code | `Perdura/Backup/BackupFile.swift`, `BackupModel.swift`, `RecoveryCodeStore.swift` |
 | Lock | `Perdura/Lock/AppLock.swift`, `ShieldView.swift` |
 | Reading invoices and photos | `Perdura/Capture/FiscalCode.swift`, `ReceiptImage.swift` |
